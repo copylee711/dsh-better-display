@@ -412,6 +412,16 @@ function now(): number {
   return typeof performance === 'undefined' ? Date.now() : performance.now()
 }
 
+type TextNodeData = { type: 'text', content?: string, center?: boolean, raw: string }
+
+/** Markstream looks up fence languages and node names in the same component map. */
+export function DshTextOrCodeNode(props: NodeComponentProps<TextNodeData | CodeBlockNode>) {
+  const { node } = props
+  return node.type === 'code_block'
+    ? <DshCodeBlockNode {...props} node={node} />
+    : <DshTextNode {...props} node={node} />
+}
+
 /**
  * Text run that fades in what streams into it, claude.ai style. Every newly arrived piece gets
  * its own span keyed by its start, so a running fade is never restarted or cut short by the next
@@ -419,7 +429,7 @@ function now(): number {
  * this updates in the same commit (no effect + setState round), so text shows one frame earlier
  * and each frame renders once.
  */
-export function DshTextNode({ node, ctx, indexKey, children }: NodeComponentProps<{ type: 'text', content?: string, center?: boolean, raw: string }> & { indexKey?: unknown, children?: ReactNode }) {
+export function DshTextNode({ node, ctx, indexKey, children }: NodeComponentProps<TextNodeData> & { indexKey?: unknown, children?: ReactNode }) {
   const text = String(node.content ?? '')
   const className = `text-node whitespace-pre-wrap break-words${node.center === true ? ' text-node-center' : ''}`
   const state = useRef<{ text: string | undefined, segments: FadeSegment[], next: number }>({ text: undefined, segments: [], next: 0 })

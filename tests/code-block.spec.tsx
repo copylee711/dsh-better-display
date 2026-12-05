@@ -49,6 +49,23 @@ describe('ChatGPT-style code block', () => {
     dispose()
   })
 
+  it('renders fenced text through the code renderer without losing ordinary text', async () => {
+    const dispose = mountPlugin()
+    const writeText = vi.fn(async () => {})
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    const snippet = 'Age = 38 → standardized'
+    const markdown = ['Before', '', '```text', snippet, '```', '', 'After'].join('\n')
+    const view = render(<MarkstreamMarkdown text={markdown} streaming={false} />)
+    const block = view.container.querySelector('.dsh-better-display__code')
+    expect(block).not.toBeNull()
+    expect(view.getByText('Before')).toBeTruthy()
+    expect(view.getByText('After')).toBeTruthy()
+    await waitFor(() => { expect(block?.textContent).toContain(snippet) })
+    await act(async () => { fireEvent.click(view.getByRole('button', { name: 'Copy' })) })
+    expect(writeText).toHaveBeenCalledWith(snippet)
+    dispose()
+  })
+
   it('expands again, highlighted, after collapsing', async () => {
     const dispose = mountPlugin()
     const view = render(<MarkstreamMarkdown text={TEXT} streaming={false} />)

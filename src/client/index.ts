@@ -12,7 +12,7 @@ import {
   DshImageNode,
   DshInlineCodeNode,
   DshLinkNode,
-  DshTextNode,
+  DshTextOrCodeNode,
 } from './renderer.tsx'
 import { DisplaySettings, LOCALE_NS, ROW_CONFIG_KEY, en, zh } from './settings.tsx'
 import { Composer, setActiveComposer } from './composer.ts'
@@ -95,7 +95,7 @@ export function apply(ctx: Context): void {
       image: DshImageNode,
       inline_code: DshInlineCodeNode,
       link: DshLinkNode,
-      text: DshTextNode,
+      text: DshTextOrCodeNode,
     })
     return () => { removeCustomComponents(CUSTOM_COMPONENT_SCOPE) }
   }, 'dsh-better-display: markstream component policy')
